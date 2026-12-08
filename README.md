@@ -14,6 +14,32 @@ Champions:
 Discuss with the group and join the bi-weekly via [#tc39-async-context][]
 matrix room ([Matrix Guide][]).
 
+TC39 presentations:
+- 2020-06 - [Async Context for Stage 1](https://docs.google.com/presentation/d/1c9gZv0e_3kITQI7Wwo2Cap3WviudORclE2dWsX4SIJ8) ([notes](https://github.com/tc39/notes/blob/main/meetings/2020-06/june-3.md#async-context))
+- 2020-07 - [Async Context updates & for Stage 1](https://docs.google.com/presentation/d/1Ef2JI4ntkWd-M8fDqOGZGGh7CiPD05L39CZRSv1II_0) ([notes](https://github.com/tc39/notes/blob/main/meetings/2020-07/july-23.md#async-context-updates--for-stage-1))
+- 2023-01 - [Async Contexts for Stage 1](https://docs.google.com/presentation/d/1yw4d0ca6v2Z2Vmrnac9E9XJFlC872LDQ4GFR17QdRzk) ([notes](https://github.com/tc39/notes/blob/main/meetings/2023-01/feb-01.md#async-context-for-stage-1))
+- 2023-03 - [Async Context for Stage 2](https://docs.google.com/presentation/d/1LLcZxYyuQ1DhBH1htvEFp95PkeYM5nLSrlQoOmWpYEI) ([notes](https://github.com/tc39/notes/blob/main/meetings/2023-03/mar-23.md#async-context))
+- 2023-05 - [AsyncContext Stage 2 updates](https://docs.google.com/presentation/d/19P-06rk263L1xcPsjGAx6qld0b62iIHhwO0kpTa73Wo) ([notes](https://github.com/tc39/notes/blob/main/meetings/2023-05/may-17.md#asynccontext-stage-2-updates))
+- 2023-09 - [AsyncContext update](https://docs.google.com/presentation/d/12A3LYlqgzmqRqE0mJ47GRWB6uKlqoFXiWE9gsxpRje4) ([notes](https://github.com/tc39/notes/blob/main/meetings/2023-09/september-27.md#asynccontext-update))
+- 2024-04 - [AsyncContext Stage 2 updates](https://docs.google.com/presentation/d/1ok6fX9PN3XEv9ZwffrDzJX24uuiNrkGDZN-KgGwGkc0) ([notes](https://github.com/tc39/notes/blob/main/meetings/2024-04/april-09.md#asynccontext-stage-2-updates))
+- 2024-07 - [AsyncContext update](https://docs.google.com/presentation/d/1FlPdrStgDUzl_AGvZpxnnZZANicfLZlXiZVYpgo_UPg) ([notes](https://github.com/tc39/notes/blob/main/meetings/2024-07/july-29.md#asynccontext-presenter-chengzhong-wu-andreu-botella))
+- 2024-10 - [AsyncContext updates](https://docs.google.com/presentation/d/1DZXqdY-J4DBNCBfEmTNUbkhm2iSgRZj1ez3MM6dReKc) ([notes](https://github.com/tc39/notes/blob/main/meetings/2024-10/october-09.md#asynccontext-updates))
+- 2024-12 - [AsyncContext request for Stage 2.7 reviewers](https://docs.google.com/presentation/d/14DxgoHhTL7tzJpcu94y70USeXT9jlkF2k6lJDI720Kc) ([notes](https://github.com/tc39/notes/blob/main/meetings/2024-12/december-02.md#asynccontext-request-for-stage-27-reviewers))
+- 2025-04 - [AsyncContext Stage 2 update](https://docs.google.com/presentation/d/1YkSQIWxCQCLSe1WKFWpndEd-gdf9coE1HRYa_v_z5J0) ([notes](https://github.com/tc39/notes/blob/main/meetings/2025-04/april-14.md#asynccontext-stage-2-update))
+- 2025-05 - [AsyncContext web integration brainstorming](https://docs.google.com/presentation/d/1yBtSvF5z3P4PliB2NziYzm90d27keiX2P9-MfoDvpJs) ([notes](https://github.com/tc39/notes/blob/main/meetings/2025-05/may-28.md#asynccontext-web-integration-brainstorming))
+- 2025-07 - [AsyncContext web integration update](https://docs.google.com/presentation/d/1d64udRyuYplXajTCMQkGrVh2jff464_7D75dZ6pSxiE) ([notes](https://github.com/tc39/notes/blob/main/meetings/2025-07/july-28.md#asynccontext-web-integration-update))
+- 2025-09 - [AsyncContext `yield*` behavior](https://docs.google.com/presentation/d/1g7Xgf9uAxv5gZYvms23m2_hP513IRYNktz0fDiE1NmA) ([notes](https://github.com/tc39/notes/blob/main/meetings/2025-09/september-23.md#asynccontext-yield))
+- 2026-05 - [AsyncContext web integration status update](https://docs.google.com/presentation/d/1Q3wGg0YbYXio6lO3fzbo2gKJFiTb1t4Z1W4313CHZ3I) ([notes](https://github.com/tc39/notes/blob/main/meetings/2026-05/may-20.md#asynccontext-stage-2-web-integration-status-update))
+
+WHATWG & friends presentations:
+- 2025-06-04 - Web Engines Hackfest: [AsyncContext: trimming down the web integration](https://docs.google.com/presentation/d/132grRtKF03-uhP5G_7oNPFO06El3uZDDlb8LPQKQxaA) ([notes](https://github.com/Igalia/webengineshackfest/wiki/2025-AsyncContext:-trimming-down-the-web-integration))
+- 2026-02-05 - WHATNOT: [AsyncContext events update](https://docs.google.com/presentation/d/1gac4bGDGxatZnffGa0NFKlyVetuMcHvjiIQggXQxF0k) ([notes](https://github.com/whatwg/html/issues/12134#issuecomment-3863006806))
+- 2026-06-16 - Web Engines Hackfest: [AsyncContext: where are we now?](https://docs.google.com/presentation/d/1oxzXkr7MLbOJ5TQ1zdooYlCSBZhdrnVZmYR6CluO7XY) ([notes](https://github.com/Igalia/webengineshackfest/wiki/2026-AsyncContext:-where-are-we-now%3F))
+- 2026-10-27 - TPAC breakout: [AsyncContext across specifications](https://docs.google.com/presentation/d/1Hv0EaK7s87h9RH3dixXRZApUUE9MUsNpgJzUA_FdP3Y) ([session](https://github.com/w3c/tpac2026-breakouts/issues/58))
+- 2026-10-30 - WHATUP at TPAC: [AsyncContext update](https://docs.google.com/presentation/d/1q-dpUpCgGFoFNYJGH2buB9Fj_ScEItEIUFZCtckFeXI)
+- 2026-11-12 - WHATNOT ([notes](https://github.com/whatwg/html/issues/13082#issuecomment-6836560382))
+- 2026-11-26 - WHATNOT ([notes](https://github.com/whatwg/html/issues/13307#issuecomment-7362045102))
+
 ## Table of Contents
 
 - [Introduction](#introduction)
