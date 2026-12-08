@@ -960,6 +960,38 @@ contributors: Chengzhong Wu, Justin Ridgewell
     <emu-clause id="sec-asyncgenerator-abstract-operations">
       <h1>AsyncGenerator Abstract Operations</h1>
 
+      <emu-clause id="sec-asyncgeneratorrequest-records">
+        <h1>AsyncGeneratorRequest Records</h1>
+        <p>An <dfn variants="AsyncGeneratorRequests">AsyncGeneratorRequest</dfn> is a Record used to store information about how an async generator should be resumed and contains capabilities for fulfilling or rejecting the corresponding promise.</p>
+        <p>They have the following fields:</p>
+        <emu-table caption="AsyncGeneratorRequest Record Fields">
+          <table>
+            <thead>
+              <tr>
+                <th>Field Name</th>
+                <th>Value</th>
+                <th>Meaning</th>
+              </tr>
+            </thead>
+            <tr>
+              <td>[[Completion]]</td>
+              <td>a Completion Record</td>
+              <td>The Completion Record which should be used to resume the async generator.</td>
+            </tr>
+            <tr>
+              <td>[[Capability]]</td>
+              <td>a PromiseCapability Record</td>
+              <td>The promise capabilities associated with this request.</td>
+            </tr>
+            <tr>
+              <td><ins>[[AsyncContextMapping]]</ins></td>
+              <td><ins>an Async Context Mapping</ins></td>
+              <td><ins>The Async Context Mapping that was active when this request was made.</ins></td>
+            </tr>
+          </table>
+        </emu-table>
+      </emu-clause>
+
       <emu-clause id="sec-asyncgeneratorstart" type="abstract operation">
         <h1>
           AsyncGeneratorStart (
@@ -1001,6 +1033,23 @@ contributors: Chengzhong Wu, Justin Ridgewell
         </emu-alg>
       </emu-clause>
 
+      <emu-clause id="sec-asyncgeneratorenqueue" type="abstract operation">
+        <h1>
+          AsyncGeneratorEnqueue (
+            _gen_: an AsyncGenerator,
+            _completion_: a Completion Record,
+            _promiseCapability_: a PromiseCapability Record,
+          ): ~unused~
+        </h1>
+        <dl class="header">
+        </dl>
+        <emu-alg>
+          1. Let _request_ be AsyncGeneratorRequest { [[Completion]]: _completion_, [[Capability]]: _promiseCapability_, <ins>[[AsyncContextMapping]]: AsyncContextSnapshot()</ins> }.
+          1. Append _request_ to _gen_.[[AsyncGeneratorQueue]].
+          1. Return ~unused~.
+        </emu-alg>
+      </emu-clause>
+
       <emu-clause id="sec-asyncgeneratorresume" type="abstract operation">
         <h1>
           AsyncGeneratorResume (
@@ -1018,6 +1067,37 @@ contributors: Chengzhong Wu, Justin Ridgewell
           1. Perform ! RunSuspendedContext(_genContext_, _completion_).
           1. <ins>Perform AsyncContextSwap(_previousContextMapping_).</ins>
           1. Return ~unused~.
+        </emu-alg>
+      </emu-clause>
+
+      <emu-clause id="sec-asyncgeneratoryield" type="abstract operation">
+        <h1>
+          AsyncGeneratorYield (
+            _arg_: an ECMAScript language value,
+          ): either a normal completion containing an ECMAScript language value or an abrupt completion
+        </h1>
+        <dl class="header">
+        </dl>
+        <emu-alg>
+          1. Let _genContext_ be the running execution context.
+          1. Assert: _genContext_ is the execution context of a generator.
+          1. Let _gen_ be the value of the Generator component of _genContext_.
+          1. Assert: GetGeneratorKind() is ~async~.
+          1. Let _completion_ be NormalCompletion(_arg_).
+          1. Assert: The execution context stack has at least two elements.
+          1. Let _previousContext_ be the second to top element of the execution context stack.
+          1. Let _previousRealm_ be _previousContext_'s Realm.
+          1. Perform AsyncGeneratorCompleteStep(_gen_, _completion_, *false*, _previousRealm_).
+          1. Let _queue_ be _gen_.[[AsyncGeneratorQueue]].
+          1. If _queue_ is not empty, then
+            1. NOTE: Execution continues without suspending the generator.
+            1. Let _toYield_ be the first element of _queue_.
+            1. <ins>Perform AsyncContextSwap(_toYield_.[[AsyncContextMapping]]).</ins>
+            1. Let _resumptionValue_ be Completion(_toYield_.[[Completion]]).
+            1. Return ? AsyncGeneratorUnwrapYieldResumption(_resumptionValue_).
+          1. Set _gen_.[[AsyncGeneratorState]] to ~suspended-yield~.
+          1. Let _resumptionValue_ be Completion(RunCallerContext(*undefined*)).
+          1. Return ? AsyncGeneratorUnwrapYieldResumption(_resumptionValue_).
         </emu-alg>
       </emu-clause>
     </emu-clause>
