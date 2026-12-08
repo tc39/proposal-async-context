@@ -21,9 +21,14 @@ matrix room ([Matrix Guide][]).
   - [Use cases](./USE-CASES.md) (separate document)
   - [Framework-specific use cases](./FRAMEWORKS.md) (separate document)
 - [Proposed Solution](#proposed-solution)
-  - [`AsyncContext.Variable`](#asynccontextvariable)
-  - [`AsyncContext.Snapshot`](#asynccontextsnapshot)
-  - [Propagation in web APIs](./WEB-INTEGRATION.md) (separate document)
+  - [The `AsyncContext` object](#the-asynccontext-object)
+    - [`AsyncContext.Variable`](#asynccontextvariable)
+    - [`AsyncContext.Snapshot`](#asynccontextsnapshot)
+  - [Propagation](#propagation)
+    - [Promises](#promises)
+    - [`async`/`await`](#asyncawait)
+    - [Generators](#generators)
+    - [Web APIs](./WEB-INTEGRATION.md) (separate document)
 - [Examples](#examples)
 - [FAQ](#faq)
 
@@ -184,13 +189,15 @@ This proposal aims to lower the barrier for developers to instrument production 
 ## Proposed Solution
 
 This proposal consists of two main parts:
-- the API interface that users interact with, namely the `AsyncContext` object. This
-  will become part of the core ECMAScript specification.
-- propagation across async APIs. While ECMA-262 defines a couple of async APIs (`Promise`
-  and `FinalizationRegistry`), most of those are defined by web specifications. How this
-  propagation should work is described in [./WEB-INTEGRATION.md](./WEB-INTEGRATION.md).
+- [the API interface](#the-asynccontext-object) that users interact with, namely the
+  `AsyncContext` object. This will become part of the core ECMAScript specification.
+- [propagation](#propagation) across async APIs and language features. ECMA-262 defines
+  how the context propagates through promises, `async`/`await` and generators (as well as
+  `FinalizationRegistry` callbacks), but most async APIs are defined by web specifications.
+  How propagation should work for those is described in
+  [./WEB-INTEGRATION.md](./WEB-INTEGRATION.md).
 
-### `AsyncContext`
+### The `AsyncContext` object
 
 `AsyncContext` is designed as a value store for context propagation across
 logically-connected sync/async code execution.
@@ -271,11 +278,9 @@ function randomTimeout() {
 > There have been long detailed discussions on the dynamic scoping of
 > `AsyncContext.Variable`. Checkout [SCOPING.md][] for more details.
 
-Hosts are expected to use the infrastructure in this proposal to allow tracking
-not only asynchronous callstacks, but other ways to schedule jobs on the event
-loop (such as `setTimeout`) to maximize the value of these use cases. We
-describe the needed integration with web platform APIs in the [web integration
-document](./WEB-INTEGRATION.md).
+The rules for how the value is propagated through promises, `async`/`await`,
+generators and web APIs are described in the [Propagation](#propagation)
+section.
 
 A detailed example of use cases can be found in the
 [Use Cases](./USE-CASES.md) and [Frameworks](./FRAMEWORKS.md) documents.
@@ -410,6 +415,122 @@ function processQueue() {
 }
 ```
 
+### Propagation
+
+The context is implicitly propagated through the async operations defined by
+the language, described in this section. Hosts are expected to use the
+infrastructure in this proposal to allow tracking also other ways to schedule
+jobs on the event loop (such as `setTimeout`), to maximize the utility of
+the feature. We describe the needed integration with web platform APIs in
+the [web integration document](./WEB-INTEGRATION.md).
+
+As a general rule, a callback runs in the context that was active when the API
+that causes it to run was called (i.e. at "call time"). For example,
+`setTimeout(cb)` runs `cb` in the context in which `setTimeout` was called, and
+an event listener for an event dispatched with `dispatchEvent()` runs in the
+context in which `dispatchEvent()` was called (and not in the one in which
+the listener was added with `addEventListener()`, which we'd call "registration
+time"). This matches the behavior you'd get if these APIs were implemented in
+JavaScript using only promises and callbacks.
+
+#### Promises
+
+Promise reaction callbacks run in the context that was active when `.then()`,
+`.catch()` or `.finally()` was called:
+
+```typescript
+const asyncVar = new AsyncContext.Variable();
+
+let resolve;
+const promise = new Promise((r) => {
+  resolve = r;
+});
+
+asyncVar.run("A", () => {
+  promise.then(() => {
+    console.log(asyncVar.get()); // => 'A'
+  });
+});
+
+resolve();
+```
+
+#### `async`/`await`
+
+An `async` function starts running synchronously in the context of its caller.
+Each `await` then resumes the function in the same context that was active
+before the `await`: the value of an `AsyncContext.Variable` observed by an
+`async` function's body never changes across `await`s.
+
+```typescript
+const asyncVar = new AsyncContext.Variable();
+
+async function main() {
+  console.log(asyncVar.get()); // => 'A'
+
+  await somethingAsync();
+  console.log(asyncVar.get()); // => 'A'
+
+  await asyncVar.run("B", async () => {
+    await somethingAsync();
+    console.log(asyncVar.get()); // => 'B'
+  });
+
+  console.log(asyncVar.get()); // => 'A'
+}
+
+asyncVar.run("A", main);
+
+console.log(asyncVar.get()); // => undefined
+```
+
+#### Generators
+
+Generators and async generators propagate `AsyncContext` similarly to async
+functions, keeping the context constant across `yield` and `yield*` points.
+
+```typescript
+const asyncVar = new AsyncContext.Variable();
+
+function* gen() {
+  console.log(asyncVar.get());
+  yield;
+  console.log(asyncVar.get());
+}
+
+// The generator captures the "A" context when it is created.
+const it = asyncVar.run("A", () => gen());
+
+asyncVar.run("B", () => it.next()); // => 'A'
+asyncVar.run("C", () => it.next()); // => 'A'
+```
+
+```typescript
+const asyncVar = new AsyncContext.Variable();
+
+async function* gen() {
+  await Promise.resolve();
+  console.log(asyncVar.get()); // => 'A'
+  yield;
+  await Promise.resolve();
+  console.log(asyncVar.get()); // => 'A'
+}
+
+const it = asyncVar.run("A", () => gen());
+
+asyncVar.run("B", async () => {
+  await it.next();
+  await it.next();
+});
+```
+
+If a generator needs the context of its consumer, the consumer can capture an
+`AsyncContext.Snapshot` and pass it in explicitly, for example as the argument
+to `.next()`.
+
+Manually-written iterators (which are just plain objects with plain
+`.next()`/`.return()`/`.throw()` methods) can replicate the same behavior by
+capturing an `AsyncContext.Snapshot` when the iterator is created.
 
 ## Examples
 
