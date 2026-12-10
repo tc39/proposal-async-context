@@ -513,7 +513,9 @@ console.log(asyncVar.get()); // => undefined
 #### Generators
 
 Generators and async generators propagate `AsyncContext` similarly to async
-functions, keeping the context constant across `yield` and `yield*` points.
+functions: the generator body always runs in the context that was active when
+the generator was created, which is kept unchanged across `yield` and `yield*`
+points.
 
 ```typescript
 const asyncVar = new AsyncContext.Variable();
@@ -557,6 +559,13 @@ to `.next()`.
 Manually-written iterators (which are just plain objects with plain
 `.next()`/`.return()`/`.throw()` methods) can replicate the same behavior by
 capturing an `AsyncContext.Snapshot` when the iterator is created.
+
+While a generator is paused in a `yield*` expression, calls to its
+`.next()`/`.throw()`/`.return()` methods are forwarded to the inner iterator in
+the context of their caller, and the generator's context is only restored once
+the `yield*` expression completes. If the inner iterator is itself a generator,
+it will do its own snapshotting and thus not expose that context (which is however
+visible to manually written iterators).
 
 ## Examples
 
@@ -697,6 +706,48 @@ scheduler.runWhenIdle();
 // The userTask will be run with the trace context it was enqueued with.
 // => 'trace-id-a'
 // => 'trace-id-b'
+```
+
+### Running code in the context of a generator's consumer
+
+Generators run in the context in which they were created, regardless of the
+context in which they are iterated. A generator can still run code in the
+context of its consumer, for example to call a callback as if the consumer
+called it directly, by delegating with [`yield*`](#generators) to a manually-written
+iterator that captures an `AsyncContext.Snapshot` when its `.next()` method is
+called.
+
+```typescript
+const asyncVar = new AsyncContext.Variable();
+
+function* gen() {
+  const [value, outerSnapshot] = yield* withOuterSnapshot("hi");
+
+  console.log(asyncVar.get()); // => 'A'
+  outerSnapshot.run(() => {
+    console.log(asyncVar.get()); // => 'B'
+  });
+}
+
+const it = asyncVar.run("A", () => gen());
+
+it.next(); // => { value: 'hi', done: false }
+asyncVar.run("B", () => it.next("there"));
+
+function withOuterSnapshot(yieldValue) {
+  let done = false;
+  return {
+    [Symbol.iterator]: () => ({
+      next(v) {
+        if (!done) {
+          done = true;
+          return { value: yieldValue, done: false };
+        }
+        return { value: [v, new AsyncContext.Snapshot()], done: true };
+      },
+    }),
+  };
+}
 ```
 
 ## FAQ
