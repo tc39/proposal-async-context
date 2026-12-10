@@ -2,7 +2,7 @@
 
 Status (tracked in [#167](https://github.com/tc39/proposal-async-context/issues/167)):
 - TC39: Stage 2
-- WHATWG: Stage 1
+- WHATWG: Stage 2
 
 Champions:
 
