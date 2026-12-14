@@ -629,8 +629,8 @@ contributors: Chengzhong Wu, Justin Ridgewell
             1. <ins>Let _previousContextMapping_ be AsyncContextSwap(_mapping_).</ins>
             1. Let _thenCallResult_ be Completion(HostCallJobCallback(_then_, _thenable_, « _resolvingFuncs_.[[Resolve]], _resolvingFuncs_.[[Reject]] »)).
             1. If _thenCallResult_ is an abrupt completion, then
-              1. <del>Return ? Call(_resolvingFuncs_.[[Reject]], *undefined*, « _thenCallResult_.[[Value]] »).</del>
-              1. <ins>Let _rejectResult_ be Completion(Call(_resolvingFuncs_.[[Reject]], *undefined*, « _thenCallResult_.[[Value]] »)).</ins>
+              1. <del>Return ! Call(_resolvingFuncs_.[[Reject]], *undefined*, « _thenCallResult_.[[Value]] »).</del>
+              1. <ins>Let _rejectResult_ be ! Call(_resolvingFuncs_.[[Reject]], *undefined*, « _thenCallResult_.[[Value]] »).</ins>
               1. <ins>Perform AsyncContextSwap(_previousContextMapping_).</ins>
               1. <ins>Return _rejectResult_.</ins>
             1. <ins>Perform AsyncContextSwap(_previousContextMapping_).</ins>
@@ -674,7 +674,7 @@ contributors: Chengzhong Wu, Justin Ridgewell
           1. Let _resolvingFuncs_ be CreateResolvingFunctions(_promise_).
           1. Let _completion_ be Completion(Call(_executor_, *undefined*, « _resolvingFuncs_.[[Resolve]], _resolvingFuncs_.[[Reject]] »)).
           1. If _completion_ is an abrupt completion, then
-            1. Perform ? Call(_resolvingFuncs_.[[Reject]], *undefined*, « _completion_.[[Value]] »).
+            1. Perform ! Call(_resolvingFuncs_.[[Reject]], *undefined*, « _completion_.[[Value]] »).
           1. Return _promise_.
         </emu-alg>
         <emu-note>
