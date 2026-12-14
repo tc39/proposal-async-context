@@ -870,9 +870,9 @@ contributors: Chengzhong Wu, Justin Ridgewell
             1. Let _acGenContext_ be the running execution context.
             1. Let _acGen_ be the Generator component of _acGenContext_.
             1. If _genBody_ is a Parse Node, then
-              1. <ins>Let _callerAsyncContextMapping_ be AsyncContextSwap(_genAsyncContextMapping_).</ins>
+              1. <ins>Perform AsyncContextSwap(_genAsyncContextMapping_).</ins>
               1. Let _result_ be Completion(Evaluation of _genBody_).
-              1. <ins>Perform AsyncContextSwap(_callerAsyncContextMapping_).</ins>
+              1. <ins>NOTE: The Async Context Mapping that was active before the swap above is restored by GeneratorResume or GeneratorResumeAbrupt once the generator suspends or completes.</ins>
             1. Else,
               1. Assert: _genBody_ is an Abstract Closure with no parameters.
               1. Let _result_ be Completion(_genBody_()).
